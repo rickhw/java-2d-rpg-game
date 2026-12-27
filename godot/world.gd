@@ -17,6 +17,7 @@ const BOX = {
 	"skeletonlord": Rect2(48, 48, 224, 272)
 }
 var backgrounds = []
+var tile_ids = []
 var grids = []
 var resources = {}
 var area = 0
@@ -67,26 +68,33 @@ func asset(path):
 
 func read_maps():
 	backgrounds.clear()
+	tile_ids.clear()
 	grids.clear()
 	var info = FileAccess.get_file_as_string(ASSETS + "maps_v2/tiledata.txt").replace("\r","").split("\n", false)
-	var tiles = []
-	for i in range(0, info.size(), 2):
-		var image = asset("tilesV3/" + info[i]).get_image()
-		image.convert(Image.FORMAT_RGBA8)
-		tiles.append(image)
 	for map_name in D.MAPS:
 		var grid = AStarGrid2D.new()
 		grid.region = Rect2i(0, 0, 50, 50)
 		grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 		grid.update()
-		var image = Image.create(800, 800, false, Image.FORMAT_RGBA8)
+		var image = Image.create(50, 50, false, Image.FORMAT_RGBA8)
+		var ids = []
 		var rows = FileAccess.get_file_as_string(ASSETS + "maps_v2/" + map_name + ".txt").strip_edges().split("\n")
 		for y in 50:
 			var row = rows[y].strip_edges().split(" ", false)
+			ids.append([])
 			for x in 50:
 				var id = int(row[x])
+				ids[y].append(id)
 				grid.set_point_solid(Vector2i(x, y), info[id * 2 + 1] == "true")
-				image.blit_rect(tiles[id], Rect2i(0, 0, 16, 16), Vector2i(x, y) * 16)
+				var color = Color("6b925f")
+				if id == 0: color = Color("101c25")
+				elif id == 16: color = Color("254f46")
+				elif id >= 18 and id <= 31: color = Color("28728a")
+				elif id == 32: color = Color("34424f")
+				elif id >= 33 and id != 34: color = Color("ffb54c")
+				elif id >= 3: color = Color("dbbc82")
+				image.set_pixel(x, y, color)
+		tile_ids.append(ids)
 		backgrounds.append(ImageTexture.create_from_image(image))
 		grids.append(grid)
 

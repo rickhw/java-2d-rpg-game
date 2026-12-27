@@ -146,9 +146,9 @@ const ENEMIES = {
 	"skeletonlord": {hp = 100, speed = 1, attack = 10, defense = 2, xp = 100}
 }
 const WEAPONS = {
-	"sword_normal": {power = 2, push = 2, windup = 5, duration = 25, folder = "sword", sprite = "attack"},
-	"axe": {power = 4, push = 10, windup = 20, duration = 40, folder = "axe", sprite = "axe"},
-	"pickaxe": {power = 4, push = 10, windup = 10, duration = 20, folder = "pickaxe", sprite = "pick"}
+	"sword_normal": {power = 2, push = 2, windup = 5, duration = 25},
+	"axe": {power = 4, push = 10, windup = 20, duration = 40},
+	"pickaxe": {power = 4, push = 10, windup = 10, duration = 20}
 }
 const SHOP = ["potion_red","key","axe","sword_normal","shield_blue","shield_wood","tent","lantern","boots"]
 const STACK = ["potion_red","key","tent"]

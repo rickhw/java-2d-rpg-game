@@ -49,12 +49,52 @@ func portal(x, y, area):
 	check(game.state == "play","prevent immediate return")
 
 
+func test_stage():
+	var stage = game.stage
+	var spawn = game.hero.pos
+	var original_bag = game.bag.duplicate(true)
+	for i in game.D.MAPS.size():
+		game.area = i
+		game.hero.pos = [Vector2(23, 21), Vector2(12, 13), Vector2(9, 41), Vector2(25, 22)][i] * 64
+		stage.update_view()
+		check(stage.zone == i and stage.geometry.visible, "active 3D stage")
+		check(stage.tiles == game.tile_ids[i], "stage uses gameplay tiles")
+		var feet = game.hero.pos / 64. + Vector2(.5, .94)
+		check(game.SCREEN.has_point(stage.project(feet)), "player on screen")
+		check(stage.scale_at(feet) > stage.scale_at(feet - Vector2(0, 3)), "perspective")
+		var missing = stage.props.filter(func(item): return item.key != "exit" and not game.art.frames.has(item.key))
+		check(missing.is_empty(), "all props have atlas frames")
+		var walls = 0
+		for y in 50:
+			for x in 50:
+				if stage.tiles[y][x] == 32: walls += 1
+		check(walls > 0, "masonry tiles")
+	game.area = 0
+	game.hero.pos = spawn
+	stage.update_view()
+	var old_tiles = stage.tiles
+	game.read_maps()
+	stage.update_view()
+	check(not is_same(old_tiles, stage.tiles), "reload refreshes stage")
+	game.state = "map"
+	stage.update_view()
+	check(not stage.visible and not stage.geometry.visible, "map hides stage")
+	game.state = "play"
+	stage.update_view()
+	check(game.bag == original_bag and game.hero.pos == spawn, "rendering preserves gameplay state")
+
+
 func test_art():
+	check(game.art.frames.size() == 80, "atlas frame count")
+	for name in game.D.ITEMS.keys() + ["heart_full","manacrystal_full","rock","fireball","chest_opened","trunk"]:
+		check(game.art.frames.has(name), "missing " + name)
+	for texture in game.art.SHEETS:
+		check(texture.get_size().x == texture.get_size().y and texture.get_image().detect_alpha() != Image.ALPHA_NONE, "square transparent atlas")
 	check(game.D.SPAWNS.size() == 80,"placement count")
 	check(game.backgrounds.size() == 4,"maps")
 	for zone in game.maps:
 		for e in zone:
-			check(game.asset(game.sprite(e) + ".png") != null, e.kind)
+			check(game.art.frames.has(game.art.frame(e)), e.kind)
 	for kind in ["boy","orc","skeletonlord"]:
 		var e = game.actor(kind, Vector2.ZERO)
 		for direction in game.DIRS:
@@ -63,7 +103,7 @@ func test_art():
 				e.hp = hp
 				for swing in [0, 1, 42]:
 					e.swing = swing
-					check(game.asset(game.sprite(e) + ".png") != null, game.sprite(e))
+					check(game.art.frames.has(game.art.frame(e)), game.art.frame(e))
 	for folder in ["sound","bgm"]:
 		var count = 0
 		for file in DirAccess.get_files_at("res://assets/" + folder):
@@ -221,7 +261,7 @@ func test_dungeon():
 	game.hurt(boss, 10, Vector2.DOWN)
 	check(boss.stun == 60 and game.hero.hp == 6,"parry")
 	game.hit(boss, 11, Vector2.UP, 5)
-	check(boss.hp == 47 and "phase2" in game.sprite(boss),"counter and rage")
+	check(boss.hp == 47 and "rage" in game.art.frame(boss),"counter and rage")
 	tick(62)
 	game.hit(boss, 50, Vector2.UP, 5)
 	press(KEY_ENTER)
@@ -286,6 +326,7 @@ func run():
 	check(game.cursor == 0, "wrap back to New Game")
 	press(KEY_ENTER)
 	test_art()
+	test_stage()
 	test_keys()
 	test_world()
 	test_dungeon()
