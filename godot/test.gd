@@ -84,6 +84,25 @@ func test_stage():
 	check(game.bag == original_bag and game.hero.pos == spawn, "rendering preserves gameplay state")
 
 
+func test_tree_occlusion():
+	var stage = game.stage
+	var spawn = game.hero.pos
+	stand(23, 22, Vector2.RIGHT)
+	for i in 72:
+		if not game.move_actor(game.hero, Vector2(5, 0)): break
+	check(game.hero.pos == Vector2(23 * 64 + 360, 22 * 64), "walk behind the forest canopy")
+	var row = stage.props.filter(func(p): return p.key in stage.TREES and floori(p.foot.y) == 23)
+	var expected = row.duplicate()
+	row.reverse()
+	row.sort_custom(stage.behind)
+	check(row.size() > 1 and row == expected, "same-row crowns keep world order")
+	var feet = game.hero.pos / 64.0 + Vector2(.5, .94)
+	var tree = row.filter(func(p): return absf(p.foot.x - feet.x) < .5)
+	check(not tree.is_empty() and stage.behind({foot = feet}, tree[0]), "foreground tree draws over hero")
+	game.hero.pos = spawn
+	game.hero.dir = Vector2.DOWN
+
+
 func test_art():
 	check(game.art.frames.size() == 80, "atlas frame count")
 	for name in game.D.ITEMS.keys() + ["heart_full","manacrystal_full","rock","fireball","chest_opened","trunk"]:
@@ -327,6 +346,7 @@ func run():
 	press(KEY_ENTER)
 	test_art()
 	test_stage()
+	test_tree_occlusion()
 	test_keys()
 	test_world()
 	test_dungeon()

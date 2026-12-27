@@ -26,7 +26,6 @@ var props = []
 var focus = Vector2.ZERO
 var clock = 0.0
 var lamps = PackedVector2Array()
-var landmarks = []
 var game_visible = false
 
 
@@ -34,7 +33,7 @@ func setup(game, atlas):
 	g = game
 	art = atlas
 	z_index = -2
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(geometry)
 	add_child(camera)
 	camera.fov = 33
@@ -221,11 +220,6 @@ func scenery(entry):
 		if abs(to_player.x) < entry.size * .4 and to_player.y > -.02 and to_player.y < entry.size:
 			tint.a = .36
 	if key in TREES:
-		for point in landmarks:
-			var offset = entry.foot - point
-			if abs(offset.x) < .82 and offset.y > .05 and offset.y < 2.35:
-				tint.a = .23
-				break
 		center.x += sin(clock * 1.4 + entry.foot.x * 5) * 1.4
 	if key == "torch" or key == "lantern":
 		lit(p - Vector2(0, s * .63), s * 1.6, true)
@@ -259,7 +253,7 @@ func actor(entry):
 	var s = entry.pixels
 	if e.dead and e.dead % 8 < 4: return
 	var from_player = entry.foot - (g.hero.pos / 64. + Vector2(.5, .94))
-	if k in ["drytree","destructiblewall","door","door_iron"] and abs(from_player.x) < .78 and from_player.y > .4 and from_player.y < 1.8:
+	if k in ["destructiblewall","door","door_iron"] and abs(from_player.x) < .78 and from_player.y > .4 and from_player.y < 1.8:
 		stamp(k, p - Vector2(0, s * .48), Vector2.ONE * s, Color(1, 1, 1, .36))
 		return
 	if k == "metalplate":
@@ -307,20 +301,24 @@ func actor(entry):
 	if k == "boy" and key != "tent": weapon(e, center, s)
 
 
+# Array.sort_custom is unstable. A world-space tie-break keeps overlapping
+# crowns in the same order when other sprites enter or leave the viewport.
+static func behind(a, b):
+	if a.foot.y != b.foot.y: return a.foot.y < b.foot.y
+	return a.foot.x < b.foot.x
+
+
 func _draw():
 	if not game_visible: return
 	var entries = []
 	lamps.clear()
-	landmarks.clear()
 	for item in props:
 		var distance = (item.foot - focus).abs()
 		if distance.x > 13 or distance.y > 10: continue
 		entries.append(item)
-		if item.key in ["shop","cave","downsteps","upsteps"]: landmarks.append(item.foot)
 	for e in g.actors + [g.hero] + g.shots:
 		var foot = e.pos / 64. + (Vector2(2.5, 4.65) if e.kind == "skeletonlord" else Vector2(.5, .94))
 		var size = 1.6 if e.kind == "boy" and g.state == "sleep" else SIZES.get(e.kind, .61)
-		landmarks.append(foot)
 		entries.append({foot = foot, size = size, entity = e, key = e.kind})
 	var visible_entries = []
 	for item in entries:
@@ -331,7 +329,7 @@ func _draw():
 		item.pixels = s
 		if item.key not in ["fireball","metalplate","exit","chandelier"]: shadow(p, s)
 		visible_entries.append(item)
-	visible_entries.sort_custom(func(a, b): return a.foot.y < b.foot.y)
+	visible_entries.sort_custom(behind)
 	for item in visible_entries:
 		if item.key == "metalplate": actor(item)
 	for item in visible_entries:
