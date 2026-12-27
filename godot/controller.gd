@@ -108,6 +108,7 @@ func _input(event):
 	if state in MENUS:
 		if dy:
 			cursor = posmod(cursor + dy, MENUS[state].size())
+			if state == "title": title_error = ""
 			sound("cursor")
 		if enter: choose()
 		elif state == "options":

@@ -1,6 +1,7 @@
 extends "res://controller.gd"
 
 const SCREEN = Rect2(0, 0, 1280, 768)
+const TITLE_ART = preload("res://title.png")
 const TITLE = "M/A Legend"
 const BOY = "player/walking/boy_down_1"
 const WHITE = Color.WHITE
@@ -8,7 +9,7 @@ var lamp: GradientTexture2D
 
 
 func text(s, x, y, size = 32, color = WHITE, align = HORIZONTAL_ALIGNMENT_LEFT, width = -1):
-	var font = asset("font/Purisa Bold.ttf" if state == "title" else "font/x12y16pxMaruMonica.ttf")
+	var font = asset("font/x12y16pxMaruMonica.ttf")
 	draw_string(font, Vector2(x, y), str(s), align, width, size, color)
 
 
@@ -160,7 +161,7 @@ func list_menu(y, size, space):
 		var label = MENUS[state][i]
 		center(label, y, size)
 		if i == cursor:
-			var font = asset("font/Purisa Bold.ttf" if state == "title" else "font/x12y16pxMaruMonica.ttf")
+			var font = asset("font/x12y16pxMaruMonica.ttf")
 			text(">", 640 - font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x / 2 - 64, y, size)
 		y += space
 
@@ -241,14 +242,45 @@ func ending():
 			y += 40
 
 
+func draw_title():
+	draw_texture_rect(TITLE_ART, SCREEN, false)
+	var gold = Color("ffcf76")
+	var ivory = Color("fff5d9")
+	var seconds = time / 60.0
+	# Fireflies in the shadows along the edge of the clearing.
+	for i in 28:
+		var phase = seconds * 0.8 + i * 2.4
+		var pos = Vector2(35 + (i * 137) % 670, 80 + (i * 213) % 600)
+		pos += Vector2(12 * cos(phase), 16 * sin(phase * 0.7))
+		var pulse = 0.5 + 0.5 * sin(phase)
+		draw_circle(pos, 5, Color(gold, 0.09 * pulse))
+		draw_circle(pos, 1.5, Color(gold, 0.85 * pulse))
+
+	var lettering = asset("font/Purisa Bold.ttf")
+	draw_string(lettering, Vector2(78, 270), TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, Color("00161c"))
+	draw_string(lettering, Vector2(76, 266), TITLE, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, ivory)
+	draw_line(Vector2(87, 313), Vector2(235, 313), gold)
+	draw_line(Vector2(267, 313), Vector2(415, 313), gold)
+	draw_set_transform(Vector2(251, 313), PI / 4)
+	draw_rect(Rect2(-5, -5, 10, 10), gold)
+	draw_set_transform(Vector2.ZERO)
+
+	for i in MENUS.title.size():
+		var y = 404 + 66 * i
+		var selected = i == cursor
+		if selected:
+			var x = 124 + 4 * sin(seconds * 3)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(x, y - 24), Vector2(x + 15, y - 14),
+				Vector2(x, y - 4), Vector2(x + 4, y - 14)
+			]), gold)
+		text(MENUS.title[i], 162, y, 40, gold if selected else ivory)
+	if title_error: text(title_error, 99, 615, 28, ivory)
+
+
 func _draw():
 	if state == "title":
-		draw_rect(SCREEN, Color("1e1e1e"))
-		center(TITLE, 197, 96, Color.GRAY, 5)
-		center(TITLE, 192, 96)
-		picture(BOY, Vector2(576, 320), Vector2(128, 128))
-		list_menu(544, 48, 64)
-		if title_error: center(title_error, 738, 24)
+		draw_title()
 		return
 	if state == "map":
 		show_map(false)
