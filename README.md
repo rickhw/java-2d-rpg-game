@@ -1,3 +1,4 @@
+**[Godot 4 版啟動與操作說明](godot/README.md)** · Java 原版與 Godot 版共用地圖、美術和音訊。
 
 全文: [Blog 版本](https://rickhw.github.io/2025/12/19/About/Java-2D-RPG-Game/)
 

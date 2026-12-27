@@ -97,3 +97,8 @@ tasks.register('jpackageAppImage', Exec) {
          '--jlink-options', '--strip-debug --no-header-files --no-man-pages --compress=zip-9',
          '--dest', destinationDir.get().asFile.absolutePath
 }
+
+// Godot writes import metadata beside the shared art and sound files.
+processResources {
+    exclude '**/*.import'
+}
