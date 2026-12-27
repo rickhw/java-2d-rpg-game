@@ -139,6 +139,7 @@ func belongs(kind, group):
 
 
 func start(retry = false):
+	day = 0
 	if not retry:
 		level = 1
 		xp = 0
@@ -148,7 +149,6 @@ func start(retry = false):
 		shield = 1
 		light = -1
 		cleared = false
-		day = 0
 		spawn()
 	else:
 		maps[3] = maps[3].filter(func(e): return e.kind != "door_iron" or e.pos.y != 28 * TILE)

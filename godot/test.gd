@@ -249,10 +249,14 @@ func test_combat():
 	game.projectiles()
 	check(game.mana == 3,"cast")
 	game.hero.immune = 0
+	game.day = 1800
 	game.hurt(slime, 20, Vector2.UP)
 	check(game.state == "over","game over")
 	press(KEY_ENTER)
 	check(game.state == "play" and game.hero.hp == 6,"retry")
+	check(game.day == 0, "retry starts a fresh day after dying at night")
+	tick(1)
+	check(game.day == 1, "day cycle advances after retry")
 	game.give("axe")
 	game.use_item(2)
 	stand(27, 13)
